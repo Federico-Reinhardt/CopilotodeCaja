@@ -1,0 +1,81 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Empresa {
+  id           String @id @default(cuid())
+  nombre       String
+  saldo_actual Float  @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  usuarios    Usuario[]
+  movimientos FinancialMovement[]
+  cheques     Check[]
+  costos      CostItem[]
+}
+
+model Usuario {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  password  String
+  nombre    String
+  empresaId String
+  empresa   Empresa  @relation(fields: [empresaId], references: [id])
+  createdAt DateTime @default(now())
+}
+
+// Cuentas por cobrar y pagar, vencimientos, sueldos, impuestos
+model FinancialMovement {
+  id            String   @id @default(cuid())
+  empresaId     String
+  empresa       Empresa  @relation(fields: [empresaId], references: [id])
+  tipo          String   // cobro | pago | impuesto | sueldo | proveedor | otro
+  es_ingreso    Boolean  // true = ingreso, false = egreso
+  descripcion   String
+  monto         Float
+  fecha         DateTime
+  estado        String   @default("pendiente") // pendiente | confirmado | vencido | anulado
+  observaciones String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+// Cheques emitidos y recibidos
+model Check {
+  id            String   @id @default(cuid())
+  empresaId     String
+  empresa       Empresa  @relation(fields: [empresaId], references: [id])
+  tipo          String   // emitido | recibido
+  numero        String
+  banco         String
+  monto         Float
+  fecha_emision DateTime
+  fecha_vto     DateTime
+  contraparte   String   // beneficiario (si emitido) o emisor (si recibido)
+  estado        String   @default("pendiente") // pendiente | acreditado | depositado | rechazado | anulado
+  observaciones String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+// Costos fijos y variables
+model CostItem {
+  id          String   @id @default(cuid())
+  empresaId   String
+  empresa     Empresa  @relation(fields: [empresaId], references: [id])
+  tipo        String   // fijo | variable
+  descripcion String
+  categoria   String   // alquiler | servicios | sueldos | impuestos | marketing | mantenimiento | otro
+  monto       Float
+  frecuencia  String?  // mensual | semanal | quincenal | unico (solo para fijos)
+  fecha       DateTime // para fijos: fecha de referencia (día del mes); para variables: fecha exacta
+  activo      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
