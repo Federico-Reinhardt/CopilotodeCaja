@@ -430,11 +430,16 @@ export default function MovimientosClient() {
 
   const fetchAll = useCallback(async () => {
     setLoading(true)
+    const safeJson = async (r: Response) => {
+      if (r.status === 401 || r.status === 404) { window.location.href = '/api/auth/signout'; return [] }
+      const json = await r.json()
+      return Array.isArray(json) ? json : []
+    }
     const [c, p, ch, co] = await Promise.all([
-      fetch('/api/movimientos?es_ingreso=true').then((r) => r.json()),
-      fetch('/api/movimientos?es_ingreso=false').then((r) => r.json()),
-      fetch('/api/cheques').then((r) => r.json()),
-      fetch('/api/costos').then((r) => r.json()),
+      fetch('/api/movimientos?es_ingreso=true').then(safeJson),
+      fetch('/api/movimientos?es_ingreso=false').then(safeJson),
+      fetch('/api/cheques').then(safeJson),
+      fetch('/api/costos').then(safeJson),
     ])
     setCobros(c)
     setPagos(p)

@@ -24,7 +24,7 @@ export async function PATCH(
       es_ingreso: body.es_ingreso,
       descripcion: body.descripcion,
       monto: Number(body.monto),
-      fecha: new Date(body.fecha),
+      fecha: new Date(`${body.fecha}T12:00:00.000Z`),
       estado: body.estado,
       observaciones: body.observaciones ?? null,
     },

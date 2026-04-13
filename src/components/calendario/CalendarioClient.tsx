@@ -45,8 +45,11 @@ export default function CalendarioClient() {
 
   useEffect(() => {
     fetch('/api/calendario')
-      .then((r) => r.json())
-      .then(setEventos)
+      .then((r) => {
+        if (r.status === 401 || r.status === 404) { window.location.href = '/api/auth/signout'; return null }
+        return r.json()
+      })
+      .then((json) => { if (Array.isArray(json)) setEventos(json) })
       .finally(() => setLoading(false))
   }, [])
 

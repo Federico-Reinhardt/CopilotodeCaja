@@ -77,8 +77,14 @@ export default function DashboardClient() {
 
   useEffect(() => {
     fetch('/api/dashboard')
-      .then((r) => r.json())
-      .then(setData)
+      .then((r) => {
+        if (r.status === 401 || r.status === 404) {
+          window.location.href = '/api/auth/signout'
+          return null
+        }
+        return r.json()
+      })
+      .then((json) => { if (json) setData(json) })
       .finally(() => setLoading(false))
   }, [])
 
@@ -93,7 +99,7 @@ export default function DashboardClient() {
     )
   }
 
-  if (!data) return null
+  if (!data || !data.proyeccion || !data.empresa) return null
 
   const { empresa, proyeccion, alertas, proximosEventos } = data
   const llegaA30 = proyeccion.llegaA30Dias

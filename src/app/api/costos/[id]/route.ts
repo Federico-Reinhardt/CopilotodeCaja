@@ -23,7 +23,7 @@ export async function PATCH(
       categoria: body.categoria,
       monto: Number(body.monto),
       frecuencia: body.frecuencia ?? null,
-      fecha: new Date(body.fecha),
+      fecha: new Date(`${body.fecha}T12:00:00.000Z`),
       activo: body.activo !== false,
     },
   })

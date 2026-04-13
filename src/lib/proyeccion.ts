@@ -132,9 +132,14 @@ export function calcularProyeccion(
         })
       }
     } else if (costo.frecuencia === 'mensual') {
-      const diaDelMes = getDate(new Date(costo.fecha))
-      // Buscar en ventana de -1 a +2 meses para cubrir los 30 días
-      for (let mes = -1; mes <= 2; mes++) {
+      // Leer el día directamente del string ISO para evitar conversión de timezone
+      const fechaISO = costo.fecha instanceof Date
+        ? costo.fecha.toISOString().slice(0, 10)
+        : String(costo.fecha).slice(0, 10)
+      const diaDelMes = parseInt(fechaISO.split('-')[2], 10)
+      // Cubrir todos los meses dentro de la ventana de proyección
+      const mesesNecesarios = Math.ceil(dias / 28) + 2
+      for (let mes = -1; mes <= mesesNecesarios; mes++) {
         try {
           const fechaOcurrencia = setDate(addMonths(hoy, mes), diaDelMes)
           const key = format(fechaOcurrencia, 'yyyy-MM-dd')

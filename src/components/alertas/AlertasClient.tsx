@@ -84,8 +84,11 @@ export default function AlertasClient() {
 
   useEffect(() => {
     fetch('/api/alertas')
-      .then((r) => r.json())
-      .then(setAlertas)
+      .then((r) => {
+        if (r.status === 401 || r.status === 404) { window.location.href = '/api/auth/signout'; return null }
+        return r.json()
+      })
+      .then((json) => { if (Array.isArray(json)) setAlertas(json) })
       .finally(() => setLoading(false))
   }, [])
 

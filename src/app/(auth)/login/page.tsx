@@ -57,7 +57,7 @@ export default function LoginPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 className="input"
-                placeholder="admin@elsur.com"
+                placeholder="admin@miempresa.com"
                 required
                 autoComplete="email"
               />
@@ -92,13 +92,13 @@ export default function LoginPage() {
 
           <div className="mt-6 p-4 bg-slate-50 rounded-lg border border-slate-200">
             <p className="text-xs font-medium text-slate-500 mb-2">Credenciales de demo:</p>
-            <p className="text-xs text-slate-600">Email: <span className="font-mono font-medium">admin@elsur.com</span></p>
+            <p className="text-xs text-slate-600">Email: <span className="font-mono font-medium">admin@miempresa.com</span></p>
             <p className="text-xs text-slate-600">Contraseña: <span className="font-mono font-medium">admin123</span></p>
           </div>
         </div>
 
         <p className="text-center text-slate-500 text-xs mt-6">
-          Distribuidora El Sur S.R.L. — MVP Copiloto de Caja
+          Mi Empresa — MVP Copiloto de Caja
         </p>
       </div>
     </div>
